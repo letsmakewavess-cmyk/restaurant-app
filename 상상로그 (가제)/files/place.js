@@ -2,13 +2,10 @@
 const $p = (s) => document.querySelector(s);
 let pgPlace = null, pgCtx = {}, pgPhotoIdx = 0;
 
-/* 갔다 왔어요 / 저장 – 브라우저 저장소(이 컴퓨터에만 저장) */
-const flagKey = (kind, id) => `ssl:${kind}:${id}`;
-function flagGet(kind, id) { try { return localStorage.getItem(flagKey(kind, id)) === "1"; } catch (e) { return false; } }
-function flagSet(kind, id, on) { try { on ? localStorage.setItem(flagKey(kind, id), "1") : localStorage.removeItem(flagKey(kind, id)); } catch (e) { /* 저장소 사용 불가 */ } }
+/* 갔다 왔어요 / 저장 – store.js (브라우저 저장소, 이 컴퓨터에만 저장) */
 function paintFlags() {
   [["visit", "#pl-visit", "갔다 왔어요", "✓ 다녀왔어요"], ["save", "#pl-save", "저장", "★ 저장됨"]].forEach(([k, sel, off, on]) => {
-    const b = $p(sel), v = flagGet(k, pgPlace.id);
+    const b = $p(sel), v = k === "save" ? savedHas(pgPlace.id) : flagGet(k, pgPlace.id);
     b.setAttribute("aria-pressed", v); b.textContent = v ? on : off;
   });
 }
@@ -94,7 +91,13 @@ $p("#pl-gallery").addEventListener("click", (e) => {
   else return;
   renderGallery();
 });
-["visit", "save"].forEach((k) => $p(`#pl-${k}`).addEventListener("click", () => { flagSet(k, pgPlace.id, !flagGet(k, pgPlace.id)); paintFlags(); }));
+$p("#pl-visit").addEventListener("click", () => { flagSet("visit", pgPlace.id, !flagGet("visit", pgPlace.id)); paintFlags(); });
+$p("#pl-save").addEventListener("click", () => {
+  const on = !savedHas(pgPlace.id);
+  if (!savedSet(pgPlace, pgCtx, on)) $p("#pl-note").textContent = "저장 공간이 부족해서 저장하지 못했어요.";
+  else $p("#pl-note").textContent = on ? "저장 목록에 추가했어요." : "저장 목록에서 뺐어요.";
+  paintFlags();
+});
 
 /* ---------- 초기화 ---------- */
 async function showPlace(params) {

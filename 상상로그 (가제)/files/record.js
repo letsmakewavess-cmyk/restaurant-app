@@ -1,14 +1,11 @@
 /* 기록 남기기 (가게 상세 페이지 위에 뜨는 작성 창)
    ※ 서버가 없는 시안이라 기록과 초안은 이 브라우저의 localStorage에만 저장됩니다. */
 const $c = (s) => document.querySelector(s);
-const REC_KEY = "ssl:records";
 const recDraftKey = (id) => `ssl:draft:${id}`;
 const rec = { dialog: $c("#rec-dialog"), form: $c("#rec-form"), rating: $c("#rec-rating"), stars: $c("#rec-stars"), text: $c("#rec-text"), msg: $c("#rec-msg") };
 let rcPhotos = [], rcSkipAutosave = false, rcDeleteTimer = null;
 
 /* ---------- 저장소 ---------- */
-function recLoad() { try { return JSON.parse(localStorage.getItem(REC_KEY) || "[]"); } catch (e) { return []; } }
-function recStore(list) { try { localStorage.setItem(REC_KEY, JSON.stringify(list)); return true; } catch (e) { return false; } }
 function draftGet(id) { try { return JSON.parse(localStorage.getItem(recDraftKey(id)) || "null"); } catch (e) { return null; } }
 function draftSet(id, d) { try { d ? localStorage.setItem(recDraftKey(id), JSON.stringify(d)) : localStorage.removeItem(recDraftKey(id)); return true; } catch (e) { return false; } }
 
@@ -128,10 +125,10 @@ rec.form.addEventListener("submit", (e) => {
   const record = { id: "r" + Date.now(), placeId: pgPlace.id, placeName: pgPlace.displayName?.text || "", ...f, rating: r, price: f.price === "" ? null : Number(f.price), createdAt: new Date().toISOString() };
   if (!recStore([record, ...recLoad()])) { rec.msg.textContent = "저장 공간이 부족해서 게시하지 못했어요. 사진을 줄이거나 지워 보세요."; return; }
   draftSet(pgPlace.id, null);
-  if (f.save) flagSet("save", pgPlace.id, true);
+  if (f.save) savedSet(pgPlace, pgCtx, true); // 기록을 쓰면 저장 목록에도 담김
   flagSet("visit", pgPlace.id, true); paintFlags();
   rcSkipAutosave = true; closeRecord(); fillForm({});
-  $p("#pl-note").textContent = "기록을 게시했어요. (시안 단계라 이 브라우저에만 저장돼요)";
+  $p("#pl-note").textContent = "기록을 게시했어요." + (f.save ? " 저장 목록에도 담겼어요." : "") + " (시안 단계라 이 브라우저에만 저장돼요)";
   renderMyRecords(); setTab("reviews");
 });
 
