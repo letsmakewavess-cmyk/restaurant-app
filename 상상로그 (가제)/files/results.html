@@ -1,124 +1,107 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>검색 결과 – 상상로그</title>
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body data-page="results">
-    <header class="top">
-      <div class="wrap">
-        <a class="logo" href="index.html"
-          >상상로그<small>내 입맛의 기록</small></a
-        >
-        <nav>
-          <a href="#">내 기록</a>
-          <a href="#">타임라인</a>
-          <a href="#">칭호</a>
-          <a href="#">로그인</a>
-        </nav>
-      </div>
-    </header>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>검색 결과 – 상상로그</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="results">
 
-    <main class="wrap results-layout" id="results-main">
-      <aside class="filters">
-        <section class="fbox">
-          <h2>지역에서 검색</h2>
-          <button
-            type="button"
-            class="frow"
-            id="area-now"
-            aria-expanded="false"
-          >
-            <span>전국</span><i>›</i>
-          </button>
-          <button type="button" class="frow" id="map-open">
-            🗺 이 지역을 지도로 보기
-          </button>
-          <div class="flyout" id="area-flyout" hidden></div>
-        </section>
-        <section class="fbox">
-          <h2>장르에서 검색</h2>
-          <button
-            type="button"
-            class="frow"
-            id="genre-now"
-            aria-expanded="false"
-          >
-            <span>모두</span><i>›</i>
-          </button>
-          <div class="flyout" id="genre-flyout" hidden></div>
-        </section>
-        <!-- results.html 의 <aside class="filters"> 내부 ("장르에서 검색" 아래) -->
-        <section class="fbox">
-          <h2>가격에서 검색</h2>
-          <button
-            type="button"
-            class="frow"
-            id="price-now"
-            aria-expanded="false"
-          >
-            <span>모두</span><i>›</i>
-          </button>
-          <div class="flyout" id="price-flyout" hidden></div>
-        </section>
-        <section class="fbox">
-          <h2>시간대에서 검색</h2>
-          <button
-            type="button"
-            class="frow"
-            id="time-now"
-            aria-expanded="false"
-          >
-            <span>모두</span><i>›</i>
-          </button>
-          <div class="flyout" id="time-flyout" hidden></div>
-        </section>
-      </aside>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="index.html">상상로그<small>내 입맛의 기록</small></a>
+    <nav>
+      <a href="#">내 기록</a>
+      <a href="#">타임라인</a>
+      <a href="#">칭호</a>
+      <a href="#">로그인</a>
+    </nav>
+  </div>
+</header>
 
-      <div class="results-main">
-        <a class="back" href="index.html">‹ 메인으로 돌아가기</a>
-        <h1 id="title">검색 결과</h1>
+<main class="wrap results-layout" id="results-main">
+  <aside class="filters">
+    <section class="fbox">
+      <h2>지역에서 검색</h2>
+      <button type="button" class="frow" id="area-now" aria-expanded="false"><span>전국</span><i>›</i></button>
+      <button type="button" class="frow" id="map-open">🗺 이 지역을 지도로 보기</button>
+      <div class="flyout" id="area-flyout" hidden></div>
+    </section>
+    <section class="fbox">
+      <h2>장르에서 검색</h2>
+      <button type="button" class="frow" id="genre-now" aria-expanded="false"><span>모두</span><i>›</i></button>
+      <div class="flyout" id="genre-flyout" hidden></div>
+    </section>
 
-        <!-- results.html 의 <form class="refine" ...> 내부 -->
-        <form class="refine" id="refine" action="results.html" method="get">
-          <input type="hidden" name="area" id="r-area" />
-          <input type="hidden" name="sub" id="r-sub" />
-          <input type="hidden" name="genre" id="r-genre" />
-          <input type="hidden" name="price" id="r-price" />
-          <input type="hidden" name="time" id="r-time" />
-          <input
-            type="search"
-            name="q"
-            id="r-q"
-            placeholder="키워드로 다시 검색 (예: 라멘)"
-          />
-          <button type="submit">다시 검색</button>
-        </form>
-
-        <div class="map-panel" id="map-panel" hidden>
-          <div class="map-head">
-            <b>지도</b><button type="button" id="map-close">지도 닫기 ✕</button>
-          </div>
-          <p id="map-msg" role="status"></p>
-          <div id="map" class="map-canvas"></div>
+    <form class="filter-form" id="filter-form">
+      <section class="fbox">
+        <h2>가격대로 검색</h2>
+        <label><input type="checkbox" name="price" value="1"> ₩ 저렴한 편</label>
+        <label><input type="checkbox" name="price" value="2"> ₩₩ 보통</label>
+        <label><input type="checkbox" name="price" value="3"> ₩₩₩ 비싼 편</label>
+        <label><input type="checkbox" name="price" value="4"> ₩₩₩₩ 매우 비쌈</label>
+        <p class="hint">구글이 제공하는 상대적 가격 등급이며 정확한 금액이 아닙니다. 등급 정보가 없는 가게는 제외됩니다.</p>
+      </section>
+      <section class="fbox">
+        <h2>영업시간으로 검색</h2>
+        <label><input type="radio" name="open" value="" checked> 전체</label>
+        <label><input type="radio" name="open" value="now"> 지금 영업 중</label>
+        <label><input type="radio" name="open" value="at"> 요일·시간 지정</label>
+        <div class="at-row" id="at-row">
+          <select name="day" id="f-day" aria-label="요일">
+            <option value="0">일요일</option><option value="1">월요일</option><option value="2">화요일</option><option value="3">수요일</option>
+            <option value="4">목요일</option><option value="5">금요일</option><option value="6">토요일</option>
+          </select>
+          <input type="time" name="time" id="f-time" value="19:00" aria-label="시간">
         </div>
-
-        <p id="results-status" role="status"></p>
-        <ul class="places" id="results-list"></ul>
-        <button type="button" id="results-more" hidden>더 보기</button>
+        <p class="hint">영업시간 정보가 없는 가게는 제외됩니다.</p>
+      </section>
+      <div class="fbtns">
+        <button type="submit">조건 적용</button>
+        <button type="button" id="filter-reset">초기화</button>
       </div>
-    </main>
+    </form>
+  </aside>
 
-    <footer>
-      <div class="wrap">상상로그 · 시안(초안)</div>
-    </footer>
+  <div class="results-main">
+    <a class="back" href="index.html">‹ 메인으로 돌아가기</a>
+    <h1 id="title">검색 결과</h1>
 
-    <script src="config.js"></script>
-    <script src="regions.js"></script>
-    <script src="places.js"></script>
-    <script src="map.js"></script>
-    <script src="results.js"></script>
-  </body>
+    <form class="refine" id="refine" action="results.html" method="get">
+      <input type="hidden" name="area" id="r-area">
+      <input type="hidden" name="sub" id="r-sub">
+      <input type="hidden" name="genre" id="r-genre">
+      <input type="hidden" name="price" id="r-price">
+      <input type="hidden" name="open" id="r-open">
+      <input type="hidden" name="day" id="r-day">
+      <input type="hidden" name="time" id="r-time">
+      <input type="search" name="q" id="r-q" placeholder="키워드로 다시 검색 (예: 라멘)">
+      <button type="submit">다시 검색</button>
+    </form>
+
+    <p id="filter-summary"></p>
+
+    <div class="map-panel" id="map-panel" hidden>
+      <div class="map-head"><b>지도</b><button type="button" id="map-close">지도 닫기 ✕</button></div>
+      <p id="map-msg" role="status"></p>
+      <div id="map" class="map-canvas"></div>
+    </div>
+
+    <p id="results-status" role="status"></p>
+    <ul class="places" id="results-list"></ul>
+    <button type="button" id="results-more" hidden>더 보기</button>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">상상로그 · 시안(초안)</div>
+</footer>
+
+<script src="config.js"></script>
+<script src="regions.js"></script>
+<script src="places.js"></script>
+<script src="map.js"></script>
+<script src="results.js"></script>
+</body>
 </html>

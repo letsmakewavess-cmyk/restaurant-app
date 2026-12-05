@@ -1,5 +1,6 @@
 /* Google Maps JavaScript API – 검색 결과를 지도에 표시 */
-let mapsPromise = null, gmap = null, gmarkers = [], ginfo = null;
+let mapsPromise = null;
+const gm = {}; // 컨테이너 id → { map, markers, info }
 
 function loadMaps() {
   if (window.google && window.google.maps) return Promise.resolve();
@@ -17,30 +18,32 @@ function loadMaps() {
   return mapsPromise;
 }
 
-/** places 배열(location 포함)을 번호 마커로 표시하고 화면을 맞춤 */
-async function renderMap(places) {
+/** places 배열(location 포함)을 번호 마커로 표시하고 화면을 맞춤 (boxId: 지도를 그릴 요소 id) */
+async function renderMap(places, boxId = "map") {
   await loadMaps();
-  const box = document.getElementById("map");
-  if (!gmap) {
-    gmap = new google.maps.Map(box, { center: { lat: 37.5665, lng: 126.978 }, zoom: 12, mapTypeControl: false, streetViewControl: false });
-    ginfo = new google.maps.InfoWindow();
+  let st = gm[boxId];
+  if (!st) {
+    st = gm[boxId] = {
+      map: new google.maps.Map(document.getElementById(boxId), { center: { lat: 37.5665, lng: 126.978 }, zoom: 12, mapTypeControl: false, streetViewControl: false }),
+      markers: [], info: new google.maps.InfoWindow(),
+    };
   }
-  gmarkers.forEach((m) => m.setMap(null));
-  gmarkers = [];
+  st.markers.forEach((mk) => mk.setMap(null));
+  st.markers = [];
   const bounds = new google.maps.LatLngBounds();
   places.forEach((p, i) => {
     if (!p.location) return;
     const pos = { lat: p.location.latitude, lng: p.location.longitude };
-    const m = new google.maps.Marker({ position: pos, map: gmap, label: String(i + 1), title: p.displayName?.text });
-    m.addListener("click", () => {
+    const mk = new google.maps.Marker({ position: pos, map: st.map, label: String(i + 1), title: p.displayName?.text });
+    mk.addListener("click", () => {
       const div = document.createElement("div");
       const b = document.createElement("b"); b.textContent = `${i + 1}. ${p.displayName?.text || ""}`;
-      const a = document.createElement("a"); a.href = p.googleMapsUri; a.target = "_blank"; a.rel = "noopener"; a.textContent = "구글 지도에서 보기";
+      const a = document.createElement("a"); a.href = "place.html?id=" + encodeURIComponent(p.id); a.textContent = "상세 보기";
       div.append(b, document.createElement("br"), a);
-      ginfo.setContent(div); ginfo.open(gmap, m);
+      st.info.setContent(div); st.info.open(st.map, mk);
     });
-    gmarkers.push(m); bounds.extend(pos);
+    st.markers.push(mk); bounds.extend(pos);
   });
-  if (gmarkers.length) gmap.fitBounds(bounds, 48);
-  google.maps.event.trigger(gmap, "resize");
+  if (st.markers.length) { st.map.fitBounds(bounds, 48); if (st.markers.length === 1) st.map.setZoom(16); }
+  google.maps.event.trigger(st.map, "resize");
 }

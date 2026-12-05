@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가게 정보 – 상상로그</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="place">
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="index.html">상상로그<small>내 입맛의 기록</small></a>
+    <nav>
+      <a href="#">내 기록</a>
+      <a href="#">타임라인</a>
+      <a href="#">칭호</a>
+      <a href="#">로그인</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap place-page" id="place-main">
+  <nav class="pl-crumbs" id="pl-crumbs" aria-label="경로"></nav>
+  <p id="pl-status" role="status">불러오는 중…</p>
+
+  <div id="pl-body" hidden>
+    <div class="pl-top">
+      <div class="pl-info">
+        <span class="pl-badge">구글 장소 정보</span>
+        <h1 id="pl-name"></h1>
+        <p class="pl-rate"><b>상상로그 <span id="pl-own">-.--</span></b> <small>(기록 <span id="pl-own-n">0</span>건)</small>
+          <span class="sep">|</span> 구글 ★ <span id="pl-g"></span></p>
+        <dl class="pl-facts" id="pl-facts"></dl>
+      </div>
+      <div class="pl-actions">
+        <div class="pl-btns">
+          <button type="button" id="pl-visit" aria-pressed="false">갔다 왔어요</button>
+          <button type="button" id="pl-save" aria-pressed="false">저장</button>
+          <button type="button" id="pl-record" class="strong">기록 남기기</button>
+        </div>
+        <p id="pl-note" role="status"></p>
+      </div>
+    </div>
+
+    <nav class="pl-tabs" aria-label="가게 정보 탭">
+      <button type="button" data-tab="top" aria-selected="true">상세</button>
+      <button type="button" data-tab="photos" aria-selected="false">사진 <i id="pl-photo-n"></i></button>
+      <button type="button" data-tab="reviews" aria-selected="false">리뷰 <i id="pl-review-n"></i></button>
+      <button type="button" data-tab="map" aria-selected="false">지도</button>
+    </nav>
+
+    <section class="pl-panel" id="tab-top">
+      <div class="pl-grid">
+        <div class="pl-gallery" id="pl-gallery"></div>
+        <div class="pl-side">
+          <p class="pl-phone" id="pl-phone"></p>
+          <h2>영업시간</h2>
+          <ul class="pl-hours" id="pl-hours"></ul>
+          <p id="pl-links"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="pl-panel" id="tab-photos" hidden>
+      <div class="pl-photo-grid" id="pl-photo-grid"></div>
+    </section>
+
+    <section class="pl-panel" id="tab-reviews" hidden>
+      <h2>상상로그 기록</h2>
+      <div id="pl-my-records"></div>
+      <h2>구글 리뷰 <small>(참고용 · Google 제공)</small></h2>
+      <ul class="pl-reviews" id="pl-reviews"></ul>
+    </section>
+
+    <section class="pl-panel" id="tab-map" hidden>
+      <p id="pl-map-msg" role="status"></p>
+      <div id="pl-map" class="map-canvas"></div>
+    </section>
+  </div>
+</main>
+
+
+<dialog id="rec-dialog" aria-labelledby="rec-title">
+  <form id="rec-form" novalidate autocomplete="off">
+    <header class="rec-head">
+      <h2 id="rec-title">기록 남기기</h2>
+      <div class="rec-head-btns">
+        <button type="button" id="rec-expand" class="linklike" aria-pressed="false">디스플레이 확대</button>
+        <button type="button" id="rec-close" class="linklike" aria-label="닫기">✕</button>
+      </div>
+    </header>
+
+    <div class="rec-body">
+      <div class="rec-top">
+        <div class="rec-score">
+          <label for="rec-rating">종합 별점</label>
+          <div class="rec-score-row">
+            <span class="stars" id="rec-stars" aria-hidden="true"><span class="fill">★★★★★</span></span>
+            <input type="number" id="rec-rating" min="0.1" max="5" step="0.1" placeholder="-" aria-describedby="rec-rating-hint">
+            <button type="button" id="rec-rating-clear" class="linklike" aria-label="별점 지우기">✕</button>
+            <button type="button" id="rec-detail-toggle" class="linklike" aria-expanded="false" aria-controls="rec-details">상세 평가</button>
+          </div>
+          <small id="rec-rating-hint">별을 누르거나 0.1 단위로 직접 입력 (0.1 ~ 5.0)</small>
+        </div>
+        <div class="rec-price">
+          <label for="rec-price">사용한 금액 / 1인</label>
+          <div><input type="number" id="rec-price" min="0" step="1000" placeholder="예: 15000"> 원</div>
+        </div>
+        <div class="rec-misc">
+          <label><input type="checkbox" id="rec-nonregular"> 통상 이용 외</label>
+          <small>단체·접대·행사 등</small>
+          <button type="button" id="rec-delete" class="linklike">삭제</button>
+        </div>
+      </div>
+
+      <div id="rec-details" class="rec-details" hidden>
+        <label>맛 <input type="number" data-detail="taste" min="0.1" max="5" step="0.1" placeholder="-"></label>
+        <label>가성비 <input type="number" data-detail="value" min="0.1" max="5" step="0.1" placeholder="-"></label>
+        <label>분위기 <input type="number" data-detail="mood" min="0.1" max="5" step="0.1" placeholder="-"></label>
+        <label>서비스 <input type="number" data-detail="service" min="0.1" max="5" step="0.1" placeholder="-"></label>
+      </div>
+
+      <div class="rec-cat">
+        <label for="rec-cat">카테고리</label>
+        <select id="rec-cat"></select>
+      </div>
+
+      <input type="text" id="rec-headline" class="rec-headline" maxlength="100" placeholder="제목을 넣어주세요" aria-label="제목">
+      <textarea id="rec-text" class="rec-text" maxlength="15000" placeholder="리뷰 본문을 넣어 주세요(15,000문자 이하)" aria-label="리뷰 본문"></textarea>
+      <p class="rec-count">입력 문자 수: <b id="rec-count">0</b></p>
+
+      <div class="rec-guide"><b>기록을 남기기 전에</b> 상상로그는 직접 방문해서 느낀 나만의 경험과 식견을 기록하는 곳이에요. 방문하지 않았거나 광고·관계자 목적이 의심되는 글은 삭제되고 점수에 반영되지 않을 수 있어요. 자세한 내용은 <a href="#">지침</a>을 확인하십시오.</div>
+
+      <div class="rec-photo-row">
+        <label class="rec-photo-add">📷 사진 추가 <small>(최대 5장)</small><input type="file" id="rec-files" accept="image/*" multiple hidden></label>
+        <label><input type="checkbox" id="rec-save" checked> 가게 저장</label>
+      </div>
+      <ul class="rec-thumbs" id="rec-thumbs"></ul>
+    </div>
+
+    <footer class="rec-foot">
+      <p><a href="#">이용 약관</a> 과 <a href="#">지침</a> 을 확인하십시오.</p>
+      <div class="rec-foot-row">
+        <label>방문일 <input type="date" id="rec-visit"></label>
+        <label>공개 <select id="rec-vis"><option value="public">공개</option><option value="private">비공개</option></select></label>
+        <button type="submit" class="strong">동의하고 게시</button>
+        <button type="button" id="rec-draft">초안 저장</button>
+      </div>
+      <p id="rec-msg" role="alert"></p>
+    </footer>
+  </form>
+</dialog>
+
+<footer>
+  <div class="wrap">상상로그 · 시안(초안)</div>
+</footer>
+
+<script src="config.js"></script>
+<script src="regions.js"></script>
+<script src="places.js"></script>
+<script src="map.js"></script>
+<script src="place.js"></script>
+<script src="record.js"></script>
+</body>
+</html>
