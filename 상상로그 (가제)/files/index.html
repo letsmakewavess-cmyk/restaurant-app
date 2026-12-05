@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>상상로그 – 내 입맛의 기록</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#">상상로그<small>내 입맛의 기록</small></a>
+    <nav>
+      <a href="#">내 기록</a>
+      <a href="#">타임라인</a>
+      <a href="#">칭호</a>
+      <a href="#">로그인</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <h1>어디서 먹을지 찾고,<br>어떻게 느꼈는지 남기세요</h1>
+      <p>평점은 0.1점 단위로, 후기는 내 말로. 가게를 검색하고 바로 기록을 시작하세요.</p>
+
+      <form class="search" id="search-form" action="results.html" method="get" role="search">
+        <label>지역
+          <select name="area" id="f-area">
+            <option value="">전국</option>
+          </select>
+        </label>
+        <label>가게 이름 · 키워드
+          <input type="search" name="q" id="f-q" placeholder="예) 성수 라멘, 오마카세">
+        </label>
+        <label>음식 장르
+          <select name="genre" id="f-genre">
+            <option value="">전체 장르</option>
+            <option>고기·구이</option><option>초밥·오마카세</option><option>라멘·면요리</option>
+            <option>이탈리안</option><option>카페·디저트</option><option>한식</option>
+            <option>중식</option><option>술집·이자카야</option>
+          </select>
+        </label>
+        <button type="submit">검색</button>
+      </form>
+
+      <div class="quick">
+        <span>인기 검색</span>
+        <a href="#">성수 라멘</a><a href="#">홍대 이자카야</a><a href="#">강남 오마카세</a><a href="#">제주 흑돼지</a>
+      </div>
+      <div class="picked" id="picked" hidden><span id="picked-text"></span><button type="button" id="picked-clear">조건 지우기</button></div>
+      <p class="result" id="result" role="status"></p>
+    </div>
+  </div>
+
+  <div class="wrap layout">
+    <div>
+
+      <section aria-labelledby="area-h">
+        <h2 id="area-h">지역으로 찾기</h2>
+        <div id="area-app">
+          <div class="area-big" id="area-tiles"></div>
+          <dl class="area-sub" id="area-default"></dl>
+          <div class="area-detail" id="area-detail" hidden></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="genre-h">
+        <h2 id="genre-h">음식 장르로 찾기</h2>
+        <div class="genre-big">
+          <a class="g1" href="#" data-genre="고기·구이"><span class="ico" aria-hidden="true">🔥</span><b>고기·구이</b><em>3,820곳</em></a>
+          <a class="g2" href="#" data-genre="초밥·오마카세"><span class="ico" aria-hidden="true">🍣</span><b>초밥·오마카세</b><em>1,264곳</em></a>
+          <a class="g3" href="#" data-genre="라멘·면요리"><span class="ico" aria-hidden="true">🍜</span><b>라멘·면요리</b><em>2,103곳</em></a>
+          <a class="g4" href="#" data-genre="이탈리안"><span class="ico" aria-hidden="true">🍝</span><b>이탈리안</b><em>2,947곳</em></a>
+          <a class="g5" href="#" data-genre="카페·디저트"><span class="ico" aria-hidden="true">☕</span><b>카페·디저트</b><em>6,512곳</em></a>
+        </div>
+        <div class="genre-chips">
+          <a href="#" data-genre="한식">한식</a><a href="#" data-genre="중식">중식</a><a href="#" data-genre="일식">일식</a><a href="#" data-genre="양식">양식</a><a href="#" data-genre="분식">분식</a>
+          <a href="#" data-genre="국밥">국밥</a><a href="#" data-genre="이자카야">이자카야</a><a href="#" data-genre="와인바">와인바</a><a href="#" data-genre="칵테일바">칵테일바</a>
+          <a href="#" data-genre="브런치">브런치</a><a href="#" data-genre="베이커리">베이커리</a><a href="#" data-genre="햄버거">햄버거</a><a href="#" data-genre="치킨">치킨</a>
+          <a href="#" data-genre="태국·베트남">태국·베트남</a><a href="#" data-genre="인도·중동">인도·중동</a><a href="#" data-genre="멕시칸">멕시칸</a><a href="#" data-genre="해산물">해산물</a>
+        </div>
+      </section>
+    </div>
+
+    <aside class="side">
+      <div class="box">
+        <h3>상상로그 현황</h3>
+        <div class="stats">
+          <div><b>38,214</b><span>등록 가게</span></div>
+          <div><b>9,402</b><span>기록</span></div>
+          <div><b>1,380</b><span>기록가</span></div>
+        </div>
+      </div>
+
+      <div class="box">
+        <h3>내 최근 기록</h3>
+        <p class="empty">아직 남긴 기록이 없어요. 가게를 검색해서 첫 기록을 남겨보세요.</p>
+        <a class="btn" href="#">기록 시작하기</a>
+      </div>
+
+      <div class="box">
+        <h3>방금 올라온 기록</h3>
+        <ul class="log">
+          <li><span><span class="title">라멘 장인</span>성수 멘야 ○○</span><span class="score">3.7</span><small>인당 12,000원 · 라멘</small></li>
+          <li><span><span class="title">고기 순례자</span>마포 숯불 ○○</span><span class="score">4.1</span><small>인당 35,000원 · 구이</small></li>
+          <li><span><span class="title">디저트 탐험가</span>제주 카페 ○○</span><span class="score">3.4</span><small>인당 9,000원 · 카페</small></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">상상로그 · 시안(초안) · 가게 수와 기록은 예시 데이터입니다.</div>
+</footer>
+
+<script src="config.js"></script>
+<script src="regions.js"></script>
+<script src="places.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
