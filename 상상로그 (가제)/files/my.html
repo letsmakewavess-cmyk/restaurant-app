@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 기록 – 상상로그</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="my">
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="index.html">상상로그<small>내 입맛의 기록</small></a>
+    <div class="usermenu" id="usermenu"></div>
+  </div>
+</header>
+
+<main class="wrap results-layout" id="my-main" data-tab="visited">
+  <aside class="filters">
+    <section class="fbox">
+      <h2>지역에서 검색</h2>
+      <button type="button" class="frow" id="my-area-now" aria-expanded="false"><span>전국</span><i>›</i></button>
+      <button type="button" class="frow" id="my-area-map">🗺 이 지역을 지도로 보기</button>
+      <div class="flyout" id="my-area-fly" hidden></div>
+    </section>
+    <section class="fbox">
+      <h2>장르에서 검색</h2>
+      <button type="button" class="frow" id="my-genre-now" aria-expanded="false"><span>모두</span><i>›</i></button>
+      <div class="flyout" id="my-genre-fly" hidden></div>
+    </section>
+    <form class="filter-form" id="my-filter" autocomplete="off">
+      <section class="fbox" id="my-vis-box">
+        <h2>공개 / 비공개</h2>
+        <label><input type="radio" name="vis" value="" checked> 모두</label>
+        <label><input type="radio" name="vis" value="public"> 공개</label>
+        <label><input type="radio" name="vis" value="private"> 비공개</label>
+      </section>
+      <section class="fbox">
+        <h2>내 별점</h2>
+        <select id="my-min" class="sv-input" aria-label="내 별점">
+          <option value="">지정 없음</option><option value="4">4.0 이상</option><option value="3.5">3.5 이상</option><option value="3">3.0 이상</option>
+        </select>
+      </section>
+      <section class="fbox">
+        <h2>인당 금액 (내가 쓴 금액)</h2>
+        <div class="at-row"><input type="number" id="my-pmin" min="0" step="1000" placeholder="하한 없음" aria-label="인당 금액 하한"><span>~</span><input type="number" id="my-pmax" min="0" step="1000" placeholder="상한 없음" aria-label="인당 금액 상한"></div>
+      </section>
+      <div class="fbtns"><button type="button" id="my-reset">조건 초기화</button></div>
+    </form>
+  </aside>
+
+  <div class="results-main">
+    <p class="crumb-line"><a href="index.html">상상로그</a> › <b>내 기록</b></p>
+    <div class="my-profile">
+      <span class="avatar big" aria-hidden="true">👤</span>
+      <div><h1 id="my-nick">게스트</h1><p id="my-summary"></p></div>
+    </div>
+
+    <nav class="pl-tabs" aria-label="내 기록 탭">
+      <button type="button" data-mtab="visited" aria-selected="true">간 가게 <i id="mt-visited"></i></button>
+      <button type="button" data-mtab="records" aria-selected="false">작성한 기록 <i id="mt-records"></i></button>
+      <button type="button" data-mtab="drafts" aria-selected="false">초안 <i id="mt-drafts"></i></button>
+      <a href="follow.html#following">팔로우 중 <i id="mt-following"></i></a>
+      <a href="follow.html#followers">팔로워 <i id="mt-followers"></i></a>
+    </nav>
+
+    <div class="refine" id="my-qrow"><input type="search" id="my-q" placeholder="내 기록에서 가게 검색 (가게 이름, 주소, 제목, 본문)" aria-label="내 기록에서 검색"></div>
+    <p id="my-cond" class="sv-summary"></p>
+
+    <section id="pn-visited">
+      <div class="sv-bar">
+        <div class="sv-sort" role="group" aria-label="정렬">
+          <button type="button" data-msort="recent" aria-pressed="true">최근 방문순</button>
+          <button type="button" data-msort="mine" aria-pressed="false">내 점수순</button>
+          <button type="button" data-msort="google" aria-pressed="false">구글 평점순</button>
+          <button type="button" data-msort="count" aria-pressed="false">기록 횟수순</button>
+        </div>
+        <button type="button" id="my-map-toggle" class="linklike" aria-expanded="false">지도 표시</button>
+      </div>
+      <div class="map-panel" id="my-map-panel" hidden>
+        <p id="my-map-msg" role="status"></p>
+        <div id="my-map" class="map-canvas"></div>
+      </div>
+      <p id="vs-count" class="sv-count"></p>
+      <ul class="places" id="vs-list"></ul>
+      <div id="vs-empty" class="sv-empty" hidden>
+        <b>간 가게가 없어요.</b>
+        <p>가게 페이지에서 "갔다 왔어요"를 누르거나 기록을 남기면 이곳에 모여요.</p>
+        <a class="btn" href="index.html">가게 검색하러 가기</a>
+      </div>
+    </section>
+
+    <section id="pn-records" hidden>
+      <div class="sv-bar">
+        <div class="sv-sort" role="group" aria-label="정렬">
+          <button type="button" data-msort="new" aria-pressed="true">최신순</button>
+          <button type="button" data-msort="rating" aria-pressed="false">별점순</button>
+        </div>
+      </div>
+      <p id="rc-count" class="sv-count"></p>
+      <ul class="pl-reviews pl-mine" id="rc-list"></ul>
+      <div id="rc-empty" class="sv-empty" hidden>
+        <b>아직 남긴 기록이 없어요.</b>
+        <p>가게 페이지에서 "기록 남기기"로 나만의 한 줄 평가를 남겨 보세요.</p>
+        <a class="btn" href="index.html">가게 검색하러 가기</a>
+      </div>
+    </section>
+
+    <section id="pn-drafts" hidden>
+      <p id="dr-count" class="sv-count"></p>
+      <ul class="pl-reviews pl-mine" id="dr-list"></ul>
+      <div id="dr-empty" class="sv-empty" hidden>
+        <b>저장해 둔 초안이 없어요.</b>
+        <p>기록을 쓰다가 닫으면 자동으로 초안에 보관돼요.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">상상로그 · 시안(초안)</div>
+</footer>
+
+<script src="config.js"></script>
+<script src="regions.js"></script>
+<script src="places.js"></script>
+<script src="store.js"></script>
+<script src="users.js"></script>
+<script src="usermenu.js"></script>
+<script src="flyout.js"></script>
+<script src="map.js"></script>
+<script src="my.js"></script>
+</body>
+</html>

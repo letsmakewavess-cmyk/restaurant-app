@@ -1,11 +1,11 @@
 /* 가게 상세 페이지 (place.html?id=구글장소ID&area=서울&sub=성수&genre=한식) */
 const $p = (s) => document.querySelector(s);
-let pgPlace = null, pgCtx = {}, pgPhotoIdx = 0;
+let pgPlace = null, pgCtx = {}, pgPhotoIdx = 0, pgAutoWrite = false;
 
 /* 갔다 왔어요 / 저장 – store.js (브라우저 저장소, 이 컴퓨터에만 저장) */
 function paintFlags() {
   [["visit", "#pl-visit", "갔다 왔어요", "✓ 다녀왔어요"], ["save", "#pl-save", "저장", "★ 저장됨"]].forEach(([k, sel, off, on]) => {
-    const b = $p(sel), v = k === "save" ? savedHas(pgPlace.id) : flagGet(k, pgPlace.id);
+    const b = $p(sel), v = k === "save" ? savedHas(pgPlace.id) : visitedHas(pgPlace.id);
     b.setAttribute("aria-pressed", v); b.textContent = v ? on : off;
   });
 }
@@ -68,6 +68,7 @@ function renderPlace(p) {
       <p>${esc((r.text?.text || "").slice(0, 300))}</p></li>`).join("") || `<li class="pl-empty">표시할 구글 리뷰가 없어요.</li>`;
   renderGallery(); paintFlags(); setTab("top");
   if (typeof renderMyRecords === "function") renderMyRecords(); // record.js
+  if (pgAutoWrite) { pgAutoWrite = false; if (typeof openRecord === "function") openRecord(); } // 초안 이어 쓰기
   $p("#pl-status").hidden = true; $p("#pl-body").hidden = false;
 }
 
@@ -91,7 +92,13 @@ $p("#pl-gallery").addEventListener("click", (e) => {
   else return;
   renderGallery();
 });
-$p("#pl-visit").addEventListener("click", () => { flagSet("visit", pgPlace.id, !flagGet("visit", pgPlace.id)); paintFlags(); });
+$p("#pl-visit").addEventListener("click", () => {
+  const on = !visitedHas(pgPlace.id);
+  visitSet(pgPlace, pgCtx, on);
+  if (on) { savedSet(pgPlace, pgCtx, true); $p("#pl-note").textContent = "간 가게에 추가하고, 저장 목록에도 담았어요."; } // 갔다왔어요 = 저장도 함께
+  else $p("#pl-note").textContent = "간 가게에서 뺐어요. (저장 목록은 그대로예요)";
+  paintFlags();
+});
 $p("#pl-save").addEventListener("click", () => {
   const on = !savedHas(pgPlace.id);
   if (!savedSet(pgPlace, pgCtx, on)) $p("#pl-note").textContent = "저장 공간이 부족해서 저장하지 못했어요.";
@@ -103,6 +110,7 @@ $p("#pl-save").addEventListener("click", () => {
 async function showPlace(params) {
   pgCtx = { area: params.get("area") || "", sub: params.get("sub") || "", genre: params.get("genre") || "" };
   const id = params.get("id"), st = $p("#pl-status");
+  pgAutoWrite = params.get("write") === "1";
   $p("#pl-body").hidden = true; st.hidden = false; $p("#pl-note").textContent = "";
   renderCrumbs("");
   if (!id) { st.textContent = "가게 정보를 찾을 수 없어요. 검색 결과에서 가게를 선택해 주세요."; return; }

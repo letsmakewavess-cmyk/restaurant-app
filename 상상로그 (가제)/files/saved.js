@@ -1,47 +1,45 @@
-/* 저장 목록 페이지 – 저장한 가게를 분류·정렬해서 보여줌 (데이터: store.js) */
+/* 저장 목록 페이지 – 저장한 가게 중에서 검색·분류 (데이터: store.js). 검색 페이지와 같은 왼쪽 필터 */
 const $s = (s) => document.querySelector(s);
-const sv = { list: $s("#sv-list"), empty: $s("#sv-empty"), count: $s("#sv-count"), summary: $s("#sv-summary"), area: $s("#sv-area"), genre: $s("#sv-genre"),
-  min: $s("#sv-min"), q: $s("#sv-q"), mapPanel: $s("#sv-map-panel"), mapToggle: $s("#sv-map-toggle"), mapMsg: $s("#sv-map-msg") };
+const sv = { list: $s("#sv-list"), empty: $s("#sv-empty"), count: $s("#sv-count"), summary: $s("#sv-summary"), q: $s("#sv-q"),
+  form: $s("#sv-filter"), mapPanel: $s("#sv-map-panel"), mapMsg: $s("#sv-map-msg"), mapToggle: $s("#sv-map-toggle") };
 let svSort = "saved", svShown = [], svTimer = null;
+const svFly = makeFlyouts({ areaBtn: "#sv-area-now", areaFly: "#sv-area-fly", genreBtn: "#sv-genre-now", genreFly: "#sv-genre-fly", onChange: () => svRender() });
 
 /* 가게별 내 기록 요약 (평균 별점, 기록 수) */
 function svStats(id) {
   const mine = recLoad().filter((r) => r.placeId === id);
   return { n: mine.length, avg: mine.length ? mine.reduce((s, r) => s + r.rating, 0) / mine.length : null };
 }
-const svVisited = (id, st) => st.n > 0 || flagGet("visit", id);
+const svVisited = (id, st) => st.n > 0 || visitedHas(id);
+const svVal = (sel) => sv.form.querySelector(sel);
 
-/* 필터 + 정렬 */
 function svApply(all) {
-  const form = $s("#sv-filter");
-  const q = sv.q.value.trim().toLowerCase(), visit = form.querySelector('input[name="visit"]:checked').value, min = sv.min.value;
-  const prices = [...form.querySelectorAll('input[name="price"]:checked')].map((c) => c.value);
+  const q = sv.q.value.trim().toLowerCase(), visit = svVal('input[name="visit"]:checked').value, min = $s("#sv-min").value;
+  const open = svVal('input[name="open"]:checked').value, day = $s("#sv-day").value, time = $s("#sv-time").value;
+  const prices = [...sv.form.querySelectorAll('input[name="price"]:checked')].map((c) => c.value);
   const rows = all.map((s) => ({ s, st: svStats(s.id) })).filter(({ s, st }) => {
     if (q && !`${s.name} ${s.address} ${s.area} ${s.sub} ${s.genre}`.toLowerCase().includes(q)) return false;
-    if (sv.area.value && s.area !== sv.area.value) return false;
-    if (sv.genre.value && s.genre !== sv.genre.value) return false;
+    if (!matchArea(s, svFly.st.area, svFly.st.sub) || !matchGenre(s, svFly.st.genre)) return false;
     const v = svVisited(s.id, st);
     if (visit === "yes" && !v) return false;
     if (visit === "no" && v) return false;
     if (min === "none" && st.n) return false;
     if (min && min !== "none" && !(st.avg !== null && st.avg >= Number(min))) return false;
     if (prices.length && !prices.includes(s.priceLevel)) return false;
-    return true;
+    return openMatch(s, open, day, time);
   });
   const by = { saved: (a, b) => b.s.savedAt.localeCompare(a.s.savedAt), mine: (a, b) => (b.st.avg ?? -1) - (a.st.avg ?? -1),
                google: (a, b) => b.s.rating - a.s.rating, name: (a, b) => a.s.name.localeCompare(b.s.name, "ko") };
   return rows.sort(by[svSort]);
 }
-
-/* 필터 옵션(지역·장르)은 실제로 저장된 값에서 만든다 */
-function svFillOptions(all) {
-  const fill = (sel, vals) => { const cur = sel.value; sel.length = 1; [...new Set(vals)].filter(Boolean).sort((a, b) => a.localeCompare(b, "ko")).forEach((v) => sel.add(new Option(v, v))); sel.value = [...sel.options].some((o) => o.value === cur) ? cur : ""; };
-  fill(sv.area, all.map((s) => s.area)); fill(sv.genre, all.map((s) => s.genre));
-}
 function svHref(s) {
   const q = new URLSearchParams({ id: s.id });
   [["area", s.area === "기타" ? "" : s.area], ["sub", s.sub], ["genre", s.genre]].forEach(([k, v]) => v && q.set(k, v));
   return "place.html?" + q.toString();
+}
+function svHoursLine(s) {
+  const d = s.hours?.weekdayDescriptions;
+  return d && d.length ? `<p class="hours">${esc(d[(new Date().getDay() + 6) % 7])}</p>` : "";
 }
 function svCard(r, n) {
   const { s, st } = r, photo = s.photoName ? placePhotoUrl({ name: s.photoName }, 240) : "";
@@ -54,6 +52,7 @@ function svCard(r, n) {
       <p class="addr">${esc(s.address)}</p>
       <p class="meta">${meta}</p>
       <p class="meta">${mine} · 저장일 ${esc(s.savedAt.slice(0, 10))}</p>
+      ${svHoursLine(s)}
     </div>
     <div class="sv-actions"><a class="btn" href="${esc(svHref(s))}">${st.n ? "상세 보기" : "기록 남기기"}</a>
       <button type="button" class="linklike" data-unsave="${esc(s.id)}">저장 해제</button></div>
@@ -62,13 +61,13 @@ function svCard(r, n) {
 
 function svRender() {
   const all = savedLoad();
-  svFillOptions(all);
   svShown = svApply(all);
   sv.list.innerHTML = svShown.map((r, i) => svCard(r, i + 1)).join("");
   sv.count.textContent = `${svShown.length} 건 표시 / 전 ${all.length} 건`;
-  sv.empty.hidden = all.length > 0;
-  sv.count.hidden = all.length === 0;
-  const parts = [sv.q.value.trim() && `“${sv.q.value.trim()}”`, sv.area.value, sv.genre.value].filter(Boolean);
+  sv.empty.hidden = all.length > 0; sv.count.hidden = all.length === 0;
+  const open = svVal('input[name="open"]:checked').value;
+  const parts = [sv.q.value.trim() && `“${sv.q.value.trim()}”`, svFly.st.area, svFly.st.sub, svFly.st.genre,
+    open === "now" ? "지금 영업 중" : open === "at" ? `${["일","월","화","수","목","금","토"][$s("#sv-day").value]}요일 ${$s("#sv-time").value} 영업` : ""].filter(Boolean);
   sv.summary.textContent = parts.length ? `검색 조건: ${parts.join(" › ")}` : "검색 조건이 지정되지 않았습니다.";
   if (all.length && !svShown.length) sv.list.innerHTML = `<li class="pl-empty">조건에 맞는 저장 가게가 없어요. 조건을 바꿔 보세요.</li>`;
   svRefreshMap();
@@ -83,21 +82,29 @@ function svRefreshMap() {
     sv.mapMsg.textContent = err.message === "NO_KEY" ? "config.js에 Google API 키를 먼저 입력해 주세요." : "지도를 불러오지 못했어요. Maps JavaScript API 사용 설정과 키 제한(리퍼러)을 확인해 주세요.";
   });
 }
-sv.mapToggle.addEventListener("click", () => {
+function svToggleMap() {
+  svFly.close();
   sv.mapPanel.hidden = !sv.mapPanel.hidden;
   sv.mapToggle.setAttribute("aria-expanded", !sv.mapPanel.hidden); sv.mapToggle.textContent = sv.mapPanel.hidden ? "지도 표시" : "지도 닫기";
   svRefreshMap();
-});
+}
+sv.mapToggle.addEventListener("click", svToggleMap);
+$s("#sv-area-map").addEventListener("click", svToggleMap);
 
 /* 이벤트 */
-$s("#sv-filter").addEventListener("input", svRender);
-$s("#sv-filter").addEventListener("change", svRender);
-$s("#sv-filter").addEventListener("submit", (e) => e.preventDefault());
-$s("#sv-reset").addEventListener("click", () => { $s("#sv-filter").reset(); svRender(); });
-document.querySelector(".sv-sort").addEventListener("click", (e) => {
+function svToggleAt() {
+  const on = svVal('input[name="open"]:checked').value === "at";
+  $s("#sv-at-row").classList.toggle("off", !on); $s("#sv-day").disabled = $s("#sv-time").disabled = !on;
+}
+sv.form.addEventListener("change", () => { svToggleAt(); svRender(); });
+sv.form.addEventListener("input", svRender);
+sv.form.addEventListener("submit", (e) => e.preventDefault());
+sv.q.addEventListener("input", svRender);
+$s("#sv-reset").addEventListener("click", () => { sv.form.reset(); sv.q.value = ""; svFly.reset(); svToggleAt(); svRender(); });
+$s("#saved-main .sv-sort").addEventListener("click", (e) => {
   const b = e.target.closest("[data-sort]"); if (!b) return;
   svSort = b.dataset.sort;
-  document.querySelectorAll(".sv-sort button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+  document.querySelectorAll("#saved-main .sv-sort button").forEach((x) => x.setAttribute("aria-pressed", x === b));
   svRender();
 });
 sv.list.addEventListener("click", (e) => {                 // 저장 해제: 두 번 눌러야 실행

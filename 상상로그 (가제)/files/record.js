@@ -1,13 +1,11 @@
 /* 기록 남기기 (가게 상세 페이지 위에 뜨는 작성 창)
    ※ 서버가 없는 시안이라 기록과 초안은 이 브라우저의 localStorage에만 저장됩니다. */
 const $c = (s) => document.querySelector(s);
-const recDraftKey = (id) => `ssl:draft:${id}`;
 const rec = { dialog: $c("#rec-dialog"), form: $c("#rec-form"), rating: $c("#rec-rating"), stars: $c("#rec-stars"), text: $c("#rec-text"), msg: $c("#rec-msg") };
 let rcPhotos = [], rcSkipAutosave = false, rcDeleteTimer = null;
 
-/* ---------- 저장소 ---------- */
-function draftGet(id) { try { return JSON.parse(localStorage.getItem(recDraftKey(id)) || "null"); } catch (e) { return null; } }
-function draftSet(id, d) { try { d ? localStorage.setItem(recDraftKey(id), JSON.stringify(d)) : localStorage.removeItem(recDraftKey(id)); return true; } catch (e) { return false; } }
+/* ---------- 저장소: store.js ---------- */
+const draftPayload = () => ({ ...readForm(), placeName: pgPlace.displayName?.text || "", savedAt: new Date().toISOString() });
 
 /* ---------- 폼 읽기 · 채우기 ---------- */
 const todayStr = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
@@ -95,7 +93,7 @@ $c("#pl-record").addEventListener("click", openRecord);
 $c("#rec-close").addEventListener("click", closeRecord);
 rec.dialog.addEventListener("click", (e) => { if (e.target === rec.dialog) closeRecord(); }); // 바깥 클릭
 rec.dialog.addEventListener("close", () => {            // Esc·✕·바깥 클릭 모두 여기로: 작성 중이면 초안으로 보관
-  if (!rcSkipAutosave && pgPlace && isDirty()) { draftSet(pgPlace.id, readForm()); $p("#pl-note").textContent = "작성 중이던 내용은 초안으로 보관했어요."; }
+  if (!rcSkipAutosave && pgPlace && isDirty()) { draftSet(pgPlace.id, draftPayload()); $p("#pl-note").textContent = "작성 중이던 내용은 초안으로 보관했어요."; }
   rec.dialog.classList.remove("wide"); $c("#rec-expand").setAttribute("aria-pressed", "false"); $c("#rec-expand").textContent = "디스플레이 확대";
 });
 $c("#rec-expand").addEventListener("click", (e) => {
@@ -113,7 +111,7 @@ $c("#rec-delete").addEventListener("click", (e) => twoStep(e.currentTarget, "삭
   rcSkipAutosave = true; draftSet(pgPlace.id, null); fillForm({}); closeRecord();
 }));
 $c("#rec-draft").addEventListener("click", () => {
-  const ok = draftSet(pgPlace.id, readForm());
+  const ok = draftSet(pgPlace.id, draftPayload());
   rec.msg.textContent = ok ? `초안을 저장했어요 (${new Date().toTimeString().slice(0, 5)})` : "저장 공간이 부족해서 초안을 저장하지 못했어요. 사진을 줄여 보세요.";
 });
 rec.form.addEventListener("submit", (e) => {
@@ -126,7 +124,7 @@ rec.form.addEventListener("submit", (e) => {
   if (!recStore([record, ...recLoad()])) { rec.msg.textContent = "저장 공간이 부족해서 게시하지 못했어요. 사진을 줄이거나 지워 보세요."; return; }
   draftSet(pgPlace.id, null);
   if (f.save) savedSet(pgPlace, pgCtx, true); // 기록을 쓰면 저장 목록에도 담김
-  flagSet("visit", pgPlace.id, true); paintFlags();
+  visitSet(pgPlace, pgCtx, true); paintFlags(); // 기록을 쓰면 간 가게에도 담김
   rcSkipAutosave = true; closeRecord(); fillForm({});
   $p("#pl-note").textContent = "기록을 게시했어요." + (f.save ? " 저장 목록에도 담겼어요." : "") + " (시안 단계라 이 브라우저에만 저장돼요)";
   renderMyRecords(); setTab("reviews");

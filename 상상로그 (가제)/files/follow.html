@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>팔로우 – 상상로그</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="follow">
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="index.html">상상로그<small>내 입맛의 기록</small></a>
+    <div class="usermenu" id="usermenu"></div>
+  </div>
+</header>
+
+<main class="wrap follow-page" id="follow-main">
+  <p class="crumb-line"><a href="index.html">상상로그</a> › <b>팔로우</b></p>
+  <h1>팔로우</h1>
+  <p class="demo-note">시안 단계라 사용자는 샘플입니다. 팔로우 상태는 이 브라우저에만 저장돼요.</p>
+
+  <nav class="pl-tabs" aria-label="팔로우 탭">
+    <button type="button" data-ftab="following" aria-selected="true">팔로우 중 <i id="ft-following"></i></button>
+    <button type="button" data-ftab="followers" aria-selected="false">팔로워 <i id="ft-followers"></i></button>
+    <button type="button" data-ftab="find" aria-selected="false">사용자 찾기</button>
+  </nav>
+
+  <div id="fl-find-bar" hidden>
+    <input type="search" id="fl-q" class="sv-input" placeholder="닉네임이나 음식 취향으로 검색 (예: 라멘)" aria-label="사용자 검색">
+  </div>
+  <p id="fl-count" class="sv-count"></p>
+  <ul class="fl-list" id="fl-list"></ul>
+  <div id="fl-empty" class="sv-empty" hidden></div>
+</main>
+
+<footer>
+  <div class="wrap">상상로그 · 시안(초안)</div>
+</footer>
+
+<script src="places.js"></script>
+<script src="store.js"></script>
+<script src="users.js"></script>
+<script src="usermenu.js"></script>
+<script src="follow.js"></script>
+</body>
+</html>

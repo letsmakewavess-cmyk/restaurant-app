@@ -12,13 +12,8 @@
 
 <header class="top">
   <div class="wrap">
-    <a class="logo" href="#">상상로그<small>내 입맛의 기록</small></a>
-    <nav>
-      <a href="#">내 기록</a>
-      <a href="saved.html">저장 목록</a>
-      <a href="#">칭호</a>
-      <a href="#">로그인</a>
-    </nav>
+    <a class="logo" href="index.html">상상로그<small>내 입맛의 기록</small></a>
+    <div class="usermenu" id="usermenu"></div>
   </div>
 </header>
 
@@ -47,11 +42,6 @@
         </label>
         <button type="submit">검색</button>
       </form>
-
-      <div class="quick">
-        <span>인기 검색</span>
-        <a href="#">성수 라멘</a><a href="#">홍대 이자카야</a><a href="#">강남 오마카세</a><a href="#">제주 흑돼지</a>
-      </div>
       <div class="picked" id="picked" hidden><span id="picked-text"></span><button type="button" id="picked-clear">조건 지우기</button></div>
       <p class="result" id="result" role="status"></p>
     </div>
@@ -122,6 +112,9 @@
 <script src="config.js"></script>
 <script src="regions.js"></script>
 <script src="places.js"></script>
+<script src="store.js"></script>
+<script src="users.js"></script>
+<script src="usermenu.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
